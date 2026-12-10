@@ -3,7 +3,7 @@ from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from core.filters import choices_param, date_range, uuid_param
+from core.filters import choices_param, date_range, text_param, uuid_param
 from workspaces.models import WorkspaceMember
 
 from .models import AuditLog
@@ -37,8 +37,9 @@ class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
         actions = choices_param(params, "action", AuditLog.Action)
         if actions:
             queryset = queryset.filter(action__in=actions)
-        if params.get("model_name"):
-            queryset = queryset.filter(model_name__iexact=params["model_name"])
+        model_name = text_param(params, "model_name")
+        if model_name:
+            queryset = queryset.filter(model_name__iexact=model_name)
         return date_range(queryset, params, field="timestamp", after="since", before="until")
 
     @action(detail=False, methods=["get"])

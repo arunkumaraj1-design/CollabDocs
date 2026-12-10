@@ -93,6 +93,10 @@ class DocumentSerializer(serializers.ModelSerializer):
             check_status_transition(current, new)
             if role != ADMIN:
                 raise PermissionDenied("Only workspace admins can change a document's status.")
+        elif document is not None:
+            # Never write back an unchanged status: an admin may change it before we lock
+            # the row, and this request was not permission-checked for changing it.
+            attrs.pop("status", None)
         return attrs
 
 
@@ -175,8 +179,13 @@ class CommentSerializer(serializers.ModelSerializer):
         return attrs
 
 
+# Nesting is serialised recursively, so it has to stop somewhere. A client can fetch a
+# deeper comment directly to see the rest of its thread.
+MAX_THREAD_DEPTH = 50
+
+
 class CommentThreadSerializer(CommentSerializer):
-    """A comment with its whole reply tree, built from one pre-fetched query."""
+    """A comment with its reply tree, built from one pre-fetched query."""
 
     replies = serializers.SerializerMethodField()
 
@@ -187,5 +196,9 @@ class CommentThreadSerializer(CommentSerializer):
         return len(self.context["children"].get(comment.pk, []))
 
     def get_replies(self, comment):
+        depth = self.context.get("depth", 0)
+        if depth >= MAX_THREAD_DEPTH:
+            return []
         children = self.context["children"].get(comment.pk, [])
-        return CommentThreadSerializer(children, many=True, context=self.context).data
+        context = {**self.context, "depth": depth + 1}
+        return CommentThreadSerializer(children, many=True, context=context).data

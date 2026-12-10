@@ -240,7 +240,8 @@ All eight models use UUID primary keys. Enumerations use `TextChoices`.
 - **Document save** – the document, its new `DocumentVersion` and the audit entry share one block
   (`documents/services.py`). The version number is `document.versions.count() + 1`.
 - **Concurrency** – updates take a row lock with `select_for_update()`, so two simultaneous edits
-  cannot compute the same version number. A test runs eight parallel writers to prove it.
+  cannot overwrite each other's fields or compute the same version number. A test runs eight
+  parallel writers and checks the numbering stays sequential.
 - **Restore** never rewrites history; it creates a new version containing the old text.
 - **Duplicate member** – the database constraint raises `IntegrityError`, which is caught and
   returned as 409. Nothing is written.

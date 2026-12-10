@@ -22,7 +22,8 @@ def update_workspace(workspace, actor, changes):
     with transaction.atomic():
         for field, value in changes.items():
             setattr(workspace, field, value)
-        workspace.save()
+        # Only the edited columns, so a concurrent delete (is_active) is not undone.
+        workspace.save(update_fields=[*changes, "updated_at"])
         record(actor, AuditLog.Action.UPDATED, workspace, workspace=workspace, fields=sorted(changes))
     return workspace
 

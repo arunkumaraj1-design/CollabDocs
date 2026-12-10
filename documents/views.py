@@ -8,7 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from audit.models import AuditLog
-from core.filters import choices_param, date_range, uuid_param
+from core.filters import choices_param, date_range, text_param, uuid_param
 from workspaces.access import role_subquery
 
 from . import services
@@ -59,11 +59,11 @@ class DocumentViewSet(viewsets.ModelViewSet):
         statuses = choices_param(params, "status", Document.Status)
         if statuses:
             queryset = queryset.filter(status__in=statuses)
-        search = params.get("search")
+        search = text_param(params, "search")
         if search:
             # OR across two columns.
             queryset = queryset.filter(Q(title__icontains=search) | Q(content__icontains=search))
-        tag = params.get("tag")
+        tag = text_param(params, "tag")
         if tag:
             tagged = Document.tags.through.objects.filter(tag__name__iexact=tag).values_list(
                 "document_id", flat=True
@@ -181,8 +181,9 @@ class CommentViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(parent_id=parent_id)
         if params.get("top_level", "").lower() == "true":
             queryset = queryset.filter(parent__isnull=True)
-        if params.get("search"):
-            queryset = queryset.filter(content__icontains=params["search"])
+        search = text_param(params, "search")
+        if search:
+            queryset = queryset.filter(content__icontains=search)
         return date_range(queryset, params)
 
     def retrieve(self, request, *args, **kwargs):
@@ -217,7 +218,7 @@ class TagViewSet(viewsets.ModelViewSet):
         ).order_by("name")
 
     def filter_queryset(self, queryset):
-        search = self.request.query_params.get("search")
+        search = text_param(self.request.query_params, "search")
         if self.action == "list" and search:
             queryset = queryset.filter(name__icontains=search)
         return queryset

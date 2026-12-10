@@ -5,7 +5,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from core.filters import choices_param, date_range
+from core.filters import choices_param, date_range, text_param
 from documents.models import Comment, Document
 
 from . import services
@@ -38,7 +38,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         if self.action != "list":
             return queryset
         params = self.request.query_params
-        search = params.get("search")
+        search = text_param(params, "search")
         if search:
             queryset = queryset.filter(Q(name__icontains=search) | Q(description__icontains=search))
         return date_range(queryset, params)
@@ -66,7 +66,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         roles = choices_param(request.query_params, "role", WorkspaceMember.Role)
         if roles:
             members = members.filter(role__in=roles)
-        search = request.query_params.get("search")
+        search = text_param(request.query_params, "search")
         if search:
             members = members.filter(user__username__icontains=search)
         page = self.paginate_queryset(members.order_by("joined_at"))

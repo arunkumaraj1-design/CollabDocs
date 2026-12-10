@@ -1,18 +1,29 @@
 # Requirements checklist
 
-Verified on 2026-12-10 from a fresh clone with a new virtual environment and an empty
-PostgreSQL 17 database (Python 3.13).
+Verified on 2026-12-10 with PostgreSQL 17 and Python 3.13: migrations applied to an empty
+database, plus a permission matrix of 215 requests (43 method/route rows × 5 kinds of user).
 
 | Command | Result |
 |---|---|
 | `python manage.py check` | No issues |
 | `python manage.py makemigrations --check --dry-run` | No changes detected |
 | `python manage.py migrate` | All migrations applied |
-| `python manage.py test` | 83 run, 83 passed |
+| `python manage.py test` | 87 run, 87 passed |
 | `python manage.py demo_rollback` | Both scenarios rolled back |
-| Postman collection against a live server | 73 requests, 94 assertions passed, 0 failed (executed with a Node script, not the Postman app) |
+| Postman collection JSON | Valid v2.1; 74 requests in 6 folders; all 46 method/route combinations covered; every POST/PUT/PATCH has a valid body |
+| Postman collection against a live server | 74 requests, 95 assertions passed, 0 failed (executed with a Node script, not the Postman app) |
 
 No linter or formatter is configured.
+
+## Audit fixes
+
+| Finding | Fix | Regression test | Status |
+|---|---|---|---|
+| An editor's in-flight save could republish a document an admin had just unpublished | Unchanged status is no longer written back (`DocumentSerializer.validate`) | `test_editor_cannot_republish_with_a_stale_status` | PASS |
+| A late workspace update could undo a delete | Only edited fields are saved (`update_workspace`) | `test_late_workspace_update_does_not_undo_a_delete` | PASS |
+| A null byte in a text filter returned 500 | `text_param` in `core/filters.py` returns 400 | `test_null_byte_in_text_filters_is_400_not_500` | PASS |
+| A very deep comment thread returned 500 | Nesting stops at 50 levels (`CommentThreadSerializer.get_replies`) | `test_very_deep_thread_can_still_be_read` | PASS |
+| Postman lacked PATCH on a workspace member | Request added | Collection run | PASS |
 
 ## Data models and constraints (brief §2, §4.1)
 
@@ -68,7 +79,7 @@ No linter or formatter is configured.
 | Logs method, path, status, ms; registered | `core/middleware.py`, `settings.py` | `tests/test_middleware.py`, live server output | PASS |
 | `post_save` in `signals.py`, connected in `ready()` | `documents/signals.py`, `documents/apps.py` | `DocumentSignalTests` | PASS |
 | Uses `_state.adding` (captured in `pre_save`) | `documents/signals.py` | `test_create_writes_exactly_one_created_entry` | PASS |
-| Records actor, action, model_name, object_id | same | `test_update_writes_updated_entry_with_the_updating_actor` | PASS |
+| Records actor, action, model_name, object_id | same | `test_update_writes_updated_entry_with_the_updating_actor` | PARTIAL: the brief says actor is `created_by`; on updates this records the user who made the change (`updated_by`) |
 
 ## Setup and submission (brief §4.6, §6)
 

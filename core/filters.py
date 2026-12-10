@@ -8,6 +8,14 @@ from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework.exceptions import ValidationError
 
 
+def text_param(params, name):
+    """Free text used in a database lookup. PostgreSQL cannot compare NUL characters."""
+    value = params.get(name)
+    if value and "\x00" in value:
+        raise ValidationError({name: "Null characters are not allowed."})
+    return value
+
+
 def uuid_param(params, name):
     value = params.get(name)
     if not value:
