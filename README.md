@@ -4,7 +4,7 @@ API-only backend for collaborative documents: workspaces, role-based access, ver
 threaded comments, tags and an audit trail. A simplified Notion / Google Docs without the frontend.
 
 **Demo video:** _add your Loom or Google Drive link here_
-**Repository:** _add your public GitHub URL here_
+**Repository:** https://github.com/stella0507/CollabDocs
 
 ## Features
 
@@ -49,7 +49,8 @@ pip install -r requirements.txt
 psql -U postgres -c "CREATE DATABASE collabdocs;"
 ```
 
-(or create a database called `collabdocs` in pgAdmin)
+(or create a database called `collabdocs` in pgAdmin). On Windows, if `psql` is not recognised, run it
+by its full path, for example `& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres -c "CREATE DATABASE collabdocs;"`.
 
 ### 3. Configure the environment
 
@@ -109,7 +110,10 @@ It forces two failures, prints row counts before and after, and cleans up its ow
 
 1. In Postman, **Import** `CollabDocs_Postman_Collection.json`.
 2. Start the server.
-3. Run the folders **in order**, top to bottom (or use the Collection Runner on the whole collection).
+3. Check the collection variable `base_url` is `http://127.0.0.1:8000` (**Variables** tab of the collection).
+4. Run the folders **in order**, top to bottom: Users, Workspaces, Documents, Comments, Tags, Audit Logs.
+   To run everything at once, use **Run collection** on the whole collection. It contains 74 requests,
+   each with a test script that checks the expected status code.
 
 The first request generates a unique suffix for usernames, so the collection can be re-run.
 Tokens and IDs are saved into collection variables automatically. Change `base_url` if your
