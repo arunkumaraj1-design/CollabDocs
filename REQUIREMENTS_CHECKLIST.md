@@ -93,7 +93,8 @@ No linter or formatter is configured.
 | Collection covers the 17 endpoints listed in the project prompt | See "Endpoint mapping" below | PASS |
 | The brief's own endpoint and model field tables | The brief's text did not include those tables and the brief file is not in the repository, so the numbered list in the project prompt was used instead (below). Compare with the README's API reference | NOT VERIFIED |
 | Public GitHub repository | https://github.com/stella0507/CollabDocs, readable without signing in | PASS |
-| Demo video (5–10 min) with link in README | Script in `DEMO_SCRIPT.md` | NOT DONE |
+| Demo video link in README | [Google Drive recording](https://drive.google.com/file/d/1vBPnwkjK6E586ebzMkFCIFv3boLnYtkj/view?usp=sharing), opens without signing in (checked 2026-12-12) | PASS |
+| Demo video content: 5–10 minutes, audio, rollback, middleware logs, aggregation, audit log after an update | Recorded by the author. Not reviewed as part of this checklist | NOT VERIFIED |
 
 ## Endpoint mapping
 

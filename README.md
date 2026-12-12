@@ -3,7 +3,7 @@
 API-only backend for collaborative documents: workspaces, role-based access, versioned documents,
 threaded comments, tags and an audit trail. A simplified Notion / Google Docs without the frontend.
 
-**Demo video:** _add your Loom or Google Drive link here_
+**Demo video:** https://drive.google.com/file/d/1vBPnwkjK6E586ebzMkFCIFv3boLnYtkj/view?usp=sharing
 **Repository:** https://github.com/stella0507/CollabDocs
 
 ## Features
